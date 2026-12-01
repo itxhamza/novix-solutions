@@ -412,59 +412,27 @@ html.has-cursor [data-tilt] {
   width: 1px;
 }
 
-
-/* The product stack: three device frames sharing one perspective.
-   Hidden below 1024px — three frames on a phone crush the headline, and the
-   hero carries its own weight at that width. */
-.hero-stack {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .hero-stack {
-    display: block;
-    position: relative;
-    aspect-ratio: 1 / 1;
-    perspective: 1600px;
-    transform-style: preserve-3d;
-  }
-}
-.hero-device {
-  position: absolute;
-  will-change: transform;
-}
-.hero-device .frame {
-  box-shadow: var(--shadow-device);
-}
-.hero-device-back {
-  width: 78%;
-  left: 0;
-  top: 7%;
-  opacity: 0.9;
-}
-.hero-device-mid {
-  width: 24%;
-  left: 10%;
-  top: 37%;
-}
-.hero-device-front {
-  width: 25%;
-  right: 4%;
-  top: 20%;
-}
-
-/* Proof line under the buttons: who said it, and where the apps are. */
+/* Proof strip under the buttons: what the work covers.
+   Every item carries its own marker rather than a separator between items,
+   so a strip that wraps does not start a line with a stray dot. */
 .hero-proof {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem 1.15rem;
   color: var(--color-muted);
 }
+.hero-proof-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
 .hero-proof-dot {
+  flex: none;
   width: 3px;
   height: 3px;
   border-radius: 999px;
-  background: var(--color-muted);
+  background: var(--color-accent);
 }
 
 /* ------------------------------------------------------------------ *
@@ -707,19 +675,8 @@ html.anim .step:not(.is-lit) .step-num {
 }
 
 /* ------------------------------------------------------------------ *
- * Work cards — 3D tilt + diagonal wipe
+ * Work cards — 3D tilt
  * ------------------------------------------------------------------ */
-.wipe {
-  --wipe: 1;
-}
-.wipe.is-wiping {
-  clip-path: polygon(
-    0 0,
-    calc(var(--wipe) * 150%) 0,
-    calc(var(--wipe) * 150% - 50%) 100%,
-    0 100%
-  );
-}
 .tilt {
   perspective: 1000px;
 }
@@ -2141,4 +2098,602 @@ html[data-theme] .site-header::before {
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Services page                                                              */
+/*                                                                            */
+/* Built on the page-wide tokens, so every surface, line and accent here      */
+/* follows the light/dark theme without a single hardcoded colour.            */
+/* -------------------------------------------------------------------------- */
+
+.svc-hero {
+  position: relative;
+  padding-block: clamp(8rem, 14vw, 12rem) clamp(3rem, 6vw, 5rem);
+}
+.svc-hero-grid {
+  display: grid;
+  gap: clamp(3rem, 6vw, 5rem);
+  align-items: end;
+}
+@media (min-width: 1024px) {
+  .svc-hero-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  }
+}
+
+/* The capability index: a typographic contents list, not an illustration. */
+.svc-index {
+  display: grid;
+  border-top: 1px solid var(--color-line);
+}
+.svc-index-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-muted);
+  transition:
+    color var(--dur-fast) var(--ease-out-expo),
+    padding-left var(--dur) var(--ease-out-expo);
+}
+.svc-index-row:hover,
+.svc-index-row:focus-visible {
+  color: var(--color-text);
+  padding-left: 0.5rem;
+}
+.svc-index-row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.svc-index-num {
+  color: var(--color-accent);
+  font-size: 0.8rem;
+}
+.svc-index-name {
+  font-size: 1.05rem;
+}
+.svc-index-arrow {
+  opacity: 0;
+  transform: translateX(-0.35rem);
+  transition:
+    opacity var(--dur-fast) var(--ease-out-expo),
+    transform var(--dur) var(--ease-out-expo);
+}
+.svc-index-row:hover .svc-index-arrow,
+.svc-index-row:focus-visible .svc-index-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ------------------------------------------------------------- overview */
+.svc-overview {
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+.svc-overview-grid {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (min-width: 1024px) {
+  .svc-overview-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+}
+.svc-overview-body {
+  max-width: 44rem;
+}
+
+/* -------------------------------------------------------------- pillars */
+.svc-pillar {
+  position: relative;
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+.svc-pillar-grid {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .svc-pillar-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+  /* Alternating sides. The copy keeps its reading order in the DOM; only
+     the painted order flips, so the page still reads correctly linearised. */
+  .svc-pillar.is-reversed .svc-pillar-copy {
+    order: 2;
+  }
+}
+.svc-pillar-num {
+  color: var(--color-accent);
+  font-size: 0.8rem;
+}
+.svc-pillar-aside {
+  display: grid;
+  gap: clamp(2rem, 4vw, 2.75rem);
+}
+
+.svc-caps {
+  display: grid;
+  gap: 0.85rem;
+}
+.svc-caps li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+  align-items: start;
+  color: var(--color-muted);
+}
+.svc-tick {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+  flex: none;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.svc-shot {
+  display: block;
+}
+.svc-shot-inner {
+  padding: clamp(0.75rem, 1.6vw, 1.25rem);
+  overflow: hidden;
+  height: auto;
+}
+.svc-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+.svc-shot .tilt-pop {
+  transform: translateZ(18px);
+}
+
+.svc-outcomes ul {
+  display: grid;
+  gap: 0.6rem;
+}
+.svc-outcomes li {
+  position: relative;
+  padding-left: 1.1rem;
+  color: var(--color-muted);
+}
+.svc-outcomes li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 0.4rem;
+  height: 1px;
+  background: var(--color-accent);
+}
+
+/* -------------------------------------------------------------- sectors */
+.svc-sectors {
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+.svc-sector-grid {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+}
+@media (min-width: 768px) {
+  .svc-sector-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* A bento beat: the first cell runs the full width, the rest pair up. */
+  .svc-sector.is-wide {
+    grid-column: 1 / -1;
+  }
+}
+.svc-sector {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-radius: 1.5rem;
+  transition:
+    border-color var(--dur) var(--ease-out-expo),
+    transform var(--dur) var(--ease-out-expo);
+}
+.svc-sector:hover {
+  border-color: rgb(var(--accent-rgb) / 0.4);
+}
+.chip-link {
+  transition:
+    border-color var(--dur-fast) var(--ease-out-expo),
+    color var(--dur-fast) var(--ease-out-expo);
+}
+.chip-link:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* -------------------------------------------------- why novix + stack */
+.svc-reasons {
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+.svc-reasons-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  .svc-reasons-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+.svc-reason-grid {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem) clamp(2rem, 4vw, 3.5rem);
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+}
+@media (min-width: 640px) {
+  .svc-reason-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .svc-reason-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.svc-reason {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+}
+.svc-reason-num {
+  color: var(--color-accent);
+  font-size: 0.8rem;
+}
+
+.svc-tech {
+  margin-top: clamp(4rem, 8vw, 6rem);
+  padding-top: clamp(2.5rem, 5vw, 3.5rem);
+  border-top: 1px solid var(--color-line);
+}
+.svc-tech-grid {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 640px) {
+  .svc-tech-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .svc-tech-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ----------------------------------------------------------- engagement */
+.svc-engage {
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+.svc-engage-grid {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+}
+@media (min-width: 900px) {
+  .svc-engage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.svc-engage-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.75rem, 3.5vw, 2.75rem);
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-radius: 1.5rem;
+  transition: border-color var(--dur) var(--ease-out-expo);
+}
+.svc-engage-card:hover {
+  border-color: rgb(var(--accent-rgb) / 0.4);
+}
+.svc-engage-best {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-line);
+}
+.svc-engage-foot {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  text-align: center;
+  color: var(--color-muted);
+}
+
+/* ------------------------------------------------------------------ faq */
+.svc-faq {
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+.svc-faq-grid {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (min-width: 1024px) {
+  .svc-faq-grid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(3rem, 6vw, 5rem);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Software ecosystem                                                         */
+/*                                                                            */
+/* Every colour is a token, so the figure follows the reader's theme instead  */
+/* of shipping a light and a dark copy. All ambient motion is CSS, which is   */
+/* what lets the reduced-motion block at the end switch the whole thing off   */
+/* and leave a legible still.                                                 */
+/* -------------------------------------------------------------------------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .eco-readout {
+    min-height: 7.5rem;
+  }
+  .eco-hit {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+/* The figure is a still under reduced motion: one stage lit, nothing moving. */
+@media (prefers-reduced-motion: reduce) {
+  .eco-svg {
+    transform: none;
+  }
+  .eco * {
+    animation: none !important;
+  }
+  .eco-spark,
+  .eco-pulse-line {
+    stroke-dashoffset: 0;
+  }
+  .eco-progress {
+    width: 40px;
+  }
+  .eco-check {
+    opacity: 1;
+  }
+}
+
+/* The ecosystem under the process heading. Hidden on small screens: the
+   timeline right below it already tells the same story, and two tellings
+   stacked on a phone is just a longer scroll. */
+.process-eco {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .process-eco {
+    display: block;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+}
+
+@media (max-width: 560px) {
+  .eco-step-label {
+    font-size: 0.8rem;
+  }
+  .eco-step-num {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-svg {
+    transform: none;
+  }
+  .eco * {
+    animation: none !important;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hero figure                                                                */
+/*                                                                            */
+/* The illustration is a transparent asset, so it needs no plate of its own   */
+/* and sits on either theme. Everything around it — the steps and the count   */
+/* — is real text, which is what keeps the figure accessible given the        */
+/* labels inside the art are baked into the raster.                           */
+/* -------------------------------------------------------------------------- */
+
+.eco {
+  --lean-x: 0deg;
+  --lean-y: 0deg;
+  position: relative;
+  width: 100%;
+}
+
+.eco-figure {
+  position: relative;
+  perspective: 1400px;
+}
+.eco-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: rotateY(var(--lean-x)) rotateX(var(--lean-y));
+  transition: transform 0.6s var(--ease-out-expo);
+}
+
+/* Each step lights its plate. A wide, soft radial sits behind the art's own
+   shadows rather than drawing an outline on top of them. */
+.eco-glows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.eco-glow {
+  position: absolute;
+  left: 28%;
+  right: 14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--accent-rgb) / 0.4),
+    rgb(var(--accent-rgb) / 0.12) 55%,
+    transparent 78%
+  );
+  opacity: 0;
+  filter: blur(6px);
+  transition: opacity var(--dur-slow) var(--ease-out-expo);
+}
+.eco-glow.is-lit {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------- steps */
+.eco-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: clamp(0.5rem, 2vw, 1.25rem);
+}
+.eco-step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding-top: 0.25rem;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out-expo);
+}
+/* The rail runs between the dots, not under the labels. */
+.eco-steps li + li .eco-step::before {
+  content: "";
+  position: absolute;
+  right: 50%;
+  top: 0.95rem;
+  width: 100%;
+  height: 1px;
+  background: var(--color-line);
+}
+.eco-step.is-on,
+.eco-step:hover {
+  color: var(--color-accent);
+}
+.eco-step:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+}
+.eco-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-bg);
+  transition:
+    background-color var(--dur-fast) var(--ease-out-expo),
+    border-color var(--dur-fast) var(--ease-out-expo);
+}
+.eco-dot svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.eco-tick,
+.eco-dot-in {
+  transition: opacity var(--dur-fast) var(--ease-out-expo);
+}
+.eco-tick {
+  fill: none;
+  stroke: var(--color-accent-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.eco-dot-in {
+  fill: var(--color-muted);
+  opacity: 0.6;
+}
+.eco-step.is-on .eco-dot,
+.eco-step.is-done .eco-dot {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.eco-step.is-on .eco-tick,
+.eco-step.is-done .eco-tick {
+  opacity: 1;
+}
+.eco-step.is-on .eco-dot-in,
+.eco-step.is-done .eco-dot-in {
+  opacity: 0;
+}
+.eco-step-label {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.eco-step-num {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+/* ------------------------------------------------------------------- count */
+.eco-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: clamp(1rem, 3vw, 1.75rem);
+  color: var(--color-muted);
+}
+.eco-count-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  color: var(--color-text);
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 560px) {
+  .eco-step-label {
+    font-size: 0.8rem;
+  }
+  .eco-step-num {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-art {
+    transform: none;
+  }
+  .eco * {
+    animation: none !important;
+  }
+}
+
+/* In the process section the timeline alongside already numbers the steps,
+   and the project count belongs to the hero — the figure alone is enough. */
+.eco-panel .eco-steps,
+.eco-panel .eco-count {
+  display: none;
 }
