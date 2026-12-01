@@ -1,4 +1,5 @@
 import { processSection, processSteps } from "@/content/process";
+import { ProcessEcosystem } from "./ProcessEcosystem";
 
 // Stroke icons. Every path has pathLength=1 so it can draw itself.
 const ICONS: Record<string, string[]> = {
@@ -21,6 +22,10 @@ export function Process() {
             {processSection.title}
           </h2>
           <p className="lede mt-6">{processSection.intro}</p>
+
+          {/* The same four stages as the timeline on the right, lit by
+              whichever step is in view. */}
+          <ProcessEcosystem />
         </div>
 
         <ol className="relative" data-beam>

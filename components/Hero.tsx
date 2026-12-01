@@ -1,6 +1,5 @@
 import { site } from "@/content/site";
-import { featuredTestimonial } from "@/content/testimonials";
-import { HeroStack } from "./HeroStack";
+import { SoftwareEcosystem } from "./SoftwareEcosystem";
 
 // Positions (in %) of the frame lines that start out "broken" and snap into place.
 const GRID_LINES = [
@@ -80,25 +79,20 @@ export function Hero() {
               </a>
             </div>
 
-            {/* Proof, assembled from content that already exists: the approved
-                quote's attribution, and where the apps can be downloaded. The
-                first half disappears with the testimonial if it is withdrawn. */}
+            {/* What we cover, not who we did it for. A named client belongs in
+                the testimonial band further down, where the quote gives it
+                context; up here it only asks the reader to know the name. */}
             <p className="hero-proof mono mt-8" data-hero-fade>
-              {featuredTestimonial ? (
-                <>
-                  <span>
-                    <span className="text-text">{featuredTestimonial.name}</span>
-                    {`, ${featuredTestimonial.role}`}
-                    {featuredTestimonial.company ? `, ${featuredTestimonial.company}` : ""}
-                  </span>
+              {hero.proof.map((item) => (
+                <span key={item} className="hero-proof-item">
                   <span className="hero-proof-dot" aria-hidden="true" />
-                </>
-              ) : null}
-              <span>{hero.proof}</span>
+                  <span>{item}</span>
+                </span>
+              ))}
             </p>
           </div>
 
-          <HeroStack />
+          <SoftwareEcosystem size="hero" />
         </div>
 
         <div

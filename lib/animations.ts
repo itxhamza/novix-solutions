@@ -12,7 +12,7 @@
  *   5. Cursor            ring → "Let's talk" pill
  *   6. Services          horizontal pinned scroll + three looping demos
  *   7. Process           light beam, count-up numbers, self-drawing icons
- *   8. Work              diagonal wipe + 3D tilt
+ *   8. Work              3D tilt
  *   9. Reveals           generic fade-up for headings and blocks
  *  10. Send button       button → progress bar → check mark   (exported)
  *  11. initAnimations    entry point, called once by components/Motion.tsx
@@ -80,8 +80,6 @@ export const TIMING = {
     drawStagger: 0.12,
   },
   work: {
-    wipe: 1.1,
-    wipeStagger: 0.14,
     tiltMax: 9, // degrees
     tiltEase: 0.5,
   },
@@ -635,59 +633,6 @@ function initCursor() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 5b. Hero product stack — slow float, and a lean toward the cursor          */
-/* -------------------------------------------------------------------------- */
-
-function initHeroStack(mm: gsap.MatchMedia) {
-  // A fine pointer only: on touch there is no cursor to lean toward, and the
-  // stack is not rendered below 1024px anyway.
-  mm.add("(min-width: 1024px) and (pointer: fine)", () => {
-    const stack = $("[data-hero-stack]");
-    if (!stack) return;
-
-    const devices = $$("[data-hero-device]", stack);
-    if (devices.length === 0) return;
-
-    gsap.set(stack, { transformPerspective: 1600, transformStyle: "preserve-3d" });
-
-    // Each frame drifts on its own clock, so the stack never moves as one block.
-    const floats = devices.map((el, i) =>
-      gsap.to(el, {
-        y: i % 2 ? 13 : -15,
-        duration: 4.6 + i * 0.9,
-        ease: "sine.inOut",
-        repeat: -1,
-        yoyo: true,
-      }),
-    );
-
-    // The whole stack turns toward the pointer; the nearer a frame, the further
-    // it slides, which is what reads as depth.
-    const NEARNESS: Record<string, number> = { back: 6, mid: 15, front: 24 };
-    const turnY = gsap.quickTo(stack, "rotationY", { duration: 0.8, ease: "power3.out" });
-    const turnX = gsap.quickTo(stack, "rotationX", { duration: 0.8, ease: "power3.out" });
-    const slide = devices.map((el) => gsap.quickTo(el, "x", { duration: 0.9, ease: "power3.out" }));
-
-    const onMove = (e: PointerEvent) => {
-      const box = stack.getBoundingClientRect();
-      const nx = gsap.utils.clamp(-1, 1, (e.clientX - (box.left + box.width / 2)) / (window.innerWidth / 2));
-      const ny = gsap.utils.clamp(-1, 1, (e.clientY - (box.top + box.height / 2)) / (window.innerHeight / 2));
-      turnY(nx * 9);
-      turnX(-ny * 6);
-      devices.forEach((el, i) => slide[i](nx * (NEARNESS[el.dataset.depth ?? ""] ?? 12)));
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      floats.forEach((t) => t.kill());
-      gsap.set([stack, ...devices], { clearProps: "all" });
-    };
-  });
-}
-
-/* -------------------------------------------------------------------------- */
 /* 6. Services — pinned horizontal scroll + looping demos                     */
 /* -------------------------------------------------------------------------- */
 
@@ -979,30 +924,12 @@ function initProcess() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 8. Work — diagonal wipe + 3D tilt                                          */
+/* 8. Work — 3D tilt                                                          */
 /* -------------------------------------------------------------------------- */
 
 function initWork() {
   const W = TIMING.work;
 
-  // Diagonal wipe as the cards scroll in.
-  const cards = $$("[data-wipe]");
-  if (cards.length) {
-    cards.forEach((c) => c.classList.add("is-wiping"));
-    gsap.fromTo(
-      cards,
-      { "--wipe": 0 },
-      {
-        "--wipe": 1,
-        duration: W.wipe,
-        ease: EASE.inOut,
-        stagger: W.wipeStagger,
-        scrollTrigger: { trigger: cards[0], start: "top 82%", once: true },
-        // Drop the clip afterwards so the 3D tilt is free to overflow.
-        onComplete: () => cards.forEach((c) => c.classList.remove("is-wiping")),
-      },
-    );
-  }
 
   return bindTilt();
 }
@@ -1356,37 +1283,6 @@ function initWeek() {
  * bindTilt: this tracks the pointer across the whole section rather than the
  * card, so the frame drifts instead of snapping.
  */
-function initParallax() {
-  if (!hasFinePointer()) return () => {};
-
-  const offs = $$("[data-parallax]").map((root) => {
-    const inner = $("[data-parallax-inner]", root);
-    if (!inner) return () => {};
-
-    const rx = gsap.quickTo(inner, "rotationX", { duration: 0.9, ease: "power3" });
-    const ry = gsap.quickTo(inner, "rotationY", { duration: 0.9, ease: "power3" });
-
-    const move = (e: PointerEvent) => {
-      const r = root.getBoundingClientRect();
-      ry(((e.clientX - r.left) / r.width - 0.5) * 12);
-      rx(-((e.clientY - r.top) / r.height - 0.5) * 10);
-    };
-    const leave = () => {
-      rx(0);
-      ry(0);
-    };
-
-    root.addEventListener("pointermove", move);
-    root.addEventListener("pointerleave", leave);
-    return () => {
-      root.removeEventListener("pointermove", move);
-      root.removeEventListener("pointerleave", leave);
-    };
-  });
-
-  return () => offs.forEach((off) => off());
-}
-
 /* -------------------------------------------------------------------------- */
 /* 10. Send button — button → progress bar → check mark                       */
 /* -------------------------------------------------------------------------- */
@@ -1476,7 +1372,6 @@ export function initAnimations(): () => void {
 
   const mm = gsap.matchMedia();
   const ctx = gsap.context(() => {
-    initHeroStack(mm);
     initServicesScroll(mm);
     initProcess();
     initReveals();
@@ -1489,7 +1384,6 @@ export function initAnimations(): () => void {
     initScrollProgress();
     initWeek();
     cleanups.push(initWork());
-    cleanups.push(initParallax());
   });
   cleanups.push(initDemos());
 

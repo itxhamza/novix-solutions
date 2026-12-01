@@ -67,8 +67,26 @@ export const site = {
     statusBroken: "Repairing",
     statusFixed: "Repaired",
     scrollHint: "Scroll",
-    /** Proof line under the hero buttons, beside the testimonial attribution. */
-    proof: "Apps live on the App Store and Google Play",
+    /**
+     * Proof strip under the hero buttons: what we cover, not who we did it
+     * for. Keep every item true for every project and free of figures and
+     * client names — a named client belongs in content/testimonials.ts.
+     */
+    proof: [
+      "iOS, Android and web",
+      "Backend, payments and launch included",
+      "Shipped to the App Store and Google Play",
+    ],
+    /**
+     * The figure beside the headline (components/SoftwareEcosystem.tsx).
+     * The artwork is public/hero/ecosystem.webp; `count` and `caption` are
+     * rendered as real text beneath it, not baked into the image.
+     */
+    graphic: {
+      count: "400+",
+      caption: "projects shipped",
+      alt: "Three stacked layers of a software system: mobile and web product on top, application logic and APIs below it, database and cloud infrastructure at the base",
+    },
   },
 
   /**
